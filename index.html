@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>School Lunch Menu</title>
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon-180.png" />
+  <style>
+    :root{
+      --bg1:#061022;
+      --bg2:#0a1426;
+      --card:rgba(255,255,255,.055);
+      --card2:rgba(255,255,255,.04);
+      --muted:#a9bed6;
+      --text:#eaf2fb;
+      --accent:#14b8a6;
+      --accent2:#f472b6;
+      --border:rgba(255,255,255,.095);
+      --shadow:0 10px 28px rgba(0,0,0,.28);
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"Apple Color Emoji","Segoe UI Emoji";
+      background:radial-gradient(1200px 700px at 20% -10%, rgba(20,184,166,.22), transparent 55%),
+                 radial-gradient(1100px 650px at 100% 0%, rgba(244,114,182,.16), transparent 55%),
+                 linear-gradient(180deg,var(--bg1) 0%, var(--bg2) 100%);
+      color:var(--text);
+    }
+    .wrap{max-width:900px;margin:0 auto;padding:16px 14px 28px;}
+    header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 4px 12px;}
+    h1{font-size:18px;margin:0;letter-spacing:.2px;}
+    .sub{font-size:13px;color:var(--muted);line-height:1.35}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;}
+    button, input[type="date"]{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.065);
+      color:var(--text);
+      padding:10px 12px;border-radius:14px;
+      font-size:14px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button{cursor:pointer;}
+    button.primary{border-color:rgba(20,184,166,.35); background:rgba(20,184,166,.15);}
+    button.ghost{background:transparent;}
+    button:active{transform:translateY(1px);}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px;}
+    .pill{
+      display:inline-flex;align-items:center;gap:10px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.045);
+      padding:8px 10px;border-radius:999px;
+      font-size:13px;color:var(--muted);
+      user-select:none;white-space:nowrap;
+      box-shadow:0 6px 16px rgba(0,0,0,.18);
+    }
+    .accent{color:var(--accent)}
+    .hint{font-size:12px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px;}
+    @media (min-width: 760px){ .grid{grid-template-columns:1fr 1fr;} }
+    .card{
+      border:1px solid var(--border);
+      background:var(--card);
+      border-radius:18px;
+      padding:14px 14px 12px;
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .card h2{
+      margin:0 0 10px;
+      font-size:12px;
+      letter-spacing:.45px;
+      color:var(--muted);
+      font-weight:700;
+      text-transform:uppercase;
+    }
+    .item{
+      font-size:18px;
+      line-height:1.25;
+      margin:0;
+    }
+    .badge{
+      display:inline-block;
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      margin-left:8px;
+      color:var(--muted);
+      background:rgba(255,255,255,.03);
+    }
+    .favline{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+    .mini{
+      font-size:13px;
+      padding:8px 10px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.045);
+      color:var(--text);
+    }
+    .mini span{color:var(--muted)}
+    .star{color: #ffd166;}
+    .ok{color:var(--accent)}
+    .warn{color:#fca5a5;}
+    .foot{
+      margin-top:14px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+      border-top:1px solid var(--border);
+      padding-top:12px;
+    }
+    a{color:var(--accent);text-decoration:none}
+    .toggle{
+      display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+      margin-top:10px;
+      padding:12px;
+      border-radius:16px;
+      background:var(--card2);
+      border:1px solid var(--border);
+    }
+    .toggle label{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>School lunch menu</h1>
+        <div class="sub">Tap one icon, see today’s lunch. Use Tomorrow / Next School Day to plan ahead.</div>
+      </div>
+      <div class="controls">
+        <button id="prev" class="ghost" aria-label="Previous day">◀︎</button>
+        <input id="date" type="date" />
+        <button id="next" class="ghost" aria-label="Next day">▶︎</button>
+        <button id="today" class="primary">Today</button>
+        <button id="tomorrow">Tomorrow</button>
+        <button id="nextSchool">Next school day</button>
+      </div>
+    </header>
+
+    <div class="row">
+      <div class="pill" id="meta">—</div>
+      <div class="hint" id="status"> </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Main course</h2>
+        <p class="item" id="main">—</p>
+        <div class="favline">
+          <button class="mini" id="favMainBtn">⭐ <span>Favourite this main</span></button>
+          <button class="mini" id="clearFavMainBtn">🧹 <span>Clear favourites</span></button>
+        </div>
+        <div class="hint" id="favMainList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Sides</h2>
+        <p class="item" id="sides">—</p>
+      </div>
+
+      <div class="card">
+        <h2>Meat-free</h2>
+        <p class="item" id="meatfree">—</p>
+        <div class="favline">
+          <button class="mini" id="favVegBtn">⭐ <span>Favourite meat-free</span></button>
+          <button class="mini" id="clearFavVegBtn">🧹 <span>Clear favourites</span></button>
+        </div>
+        <div class="hint" id="favVegList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Dessert</h2>
+        <p class="item" id="dessert">—</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px;">
+      <h2>Available daily</h2>
+      <div class="sub" id="daily">—</div>
+
+      <div class="toggle">
+        <div style="flex:1 1 260px;">
+          <div style="font-weight:700;letter-spacing:.2px;">7am reminder (optional)</div>
+          <div class="hint">If your phone supports PWA notifications, we’ll try to remind you at 07:00. (Some phones suspend web apps overnight, so it isn’t 100% guaranteed.)</div>
+        </div>
+        <button id="enableReminder" class="mini">Enable</button>
+        <button id="disableReminder" class="mini">Disable</button>
+      </div>
+
+      <div class="foot">
+        Data source: Fern First School / Cleverchefs “Whisked” Autumn/Winter 2025–26 menu PDF.
+      </div>
+    </div>
+  </div>
+
+<script>
+const MENUS = {
+  "1": {
+    "Monday":   { main:"Pepperoni pizza (made with our Super 7 sauce)", sides:"Sweetcorn, baked wedges", meatfree:"Margherita pizza (made with our Super 7 sauce)", dessert:"Chocolate brownie" },
+    "Tuesday":  { main:"Cowboy hotpot (sausage & mixed beans in our Super 7 sauce topped with sliced potato)", sides:"Broccoli", meatfree:"Veggie cowboy hotpot (veggie sausage & mixed beans in a smokey Super 7 sauce topped with sliced potato)", dessert:"Sprinkle cake" },
+    "Wednesday":{ main:"The carvery: Roast chicken", sides:"Yorkshire pudding, stuffing, ruffled ‘skin on’ roasties; carrots, peas & gravy", meatfree:"Roast vegetable tagine", dessert:"Fruit jelly" },
+    "Thursday": { main:"Pasta bolognaise", sides:"Garlic bread", meatfree:"Veggie chilli & rice", dessert:"Fruit yoghurts" },
+    "Friday":   { main:"Fish fingers and chips", sides:"Baked beans or garden peas", meatfree:"Quorn nuggets and chips", dessert:"Chocolate cookie" }
+  },
+  "2": {
+    "Monday":   { main:"Cheeseburger pasta bake", sides:"Sweetcorn", meatfree:"Margherita pizza (made with our Super 7 sauce)", dessert:"Chocolate fudge brownie" },
+    "Tuesday":  { main:"Bangers & mash", sides:"Broccoli", meatfree:"Veggie bangers & mash", dessert:"Flapjack" },
+    "Wednesday":{ main:"The carvery: Roast gammon", sides:"Yorkshire pudding, stuffing, ruffled ‘skin on’ roasties; carrots, peas & gravy", meatfree:"Cauliflower cheese & herb crust", dessert:"Fruit jelly" },
+    "Thursday": { main:"Cheesy chicken (strips of fresh Red Tractor chicken breast baked smothered in cheddar cheese)", sides:"Green beans, new potatoes", meatfree:"Macaroni cheese", dessert:"Lemon drizzle sponge" },
+    "Friday":   { main:"Fish fingers and chips", sides:"Baked beans or garden peas", meatfree:"Quorn nuggets and chips", dessert:"Chocolate orange cake" }
+  },
+  "3": {
+    "Monday":   { main:"Big breakfast (sausage, scrambled egg, hash brown bites, toast)", sides:"Baked beans", meatfree:"Veggie big breakfast (veggie sausage, scrambled egg, hash brown bites, toast)", dessert:"Frosted banana square" },
+    "Tuesday":  { main:"Cottage pie", sides:"Broccoli", meatfree:"Veggie cottage pie", dessert:"Marble cake" },
+    "Wednesday":{ main:"The carvery: Roast pork", sides:"Yorkshire pudding, stuffing, ruffled ‘skin on’ roasties; carrots, peas & gravy", meatfree:"Quorn fillet", dessert:"Fruit jelly" },
+    "Thursday": { main:"Chicken curry & rice", sides:"Homemade poppadum", meatfree:"Veggie curry & rice", dessert:"Sprinkle cake" },
+    "Friday":   { main:"Fish fingers and chips", sides:"Baked beans or garden peas", meatfree:"Quorn nuggets and chips", dessert:"Chocolate chip bites" }
+  }
+};
+
+const DAILY = [
+  "Fresh baked baguette (choice of ham, cheese or tuna mayo)",
+  "Hot pasta bar (freshly cooked pasta served in a homemade Super 7 tomato sauce)",
+  "Oven baked jacket potato (served plain / with cheese / with beans / with tuna mayo)",
+  "Homemade fresh bread (also available daily from the bread station)",
+  "Salad table (carrot sticks, cucumber sticks, iceberg lettuce, tomato wedges, rainbow pepper sticks)",
+  "Alternative dessert (wedges of fresh fruit)"
+];
+
+const WEEK_STARTS = {
+  "1": ["2025-11-03","2025-11-24","2025-12-15","2026-01-05","2026-01-26","2026-03-09","2026-03-30"],
+  "2": ["2025-11-10","2025-12-01","2026-01-12","2026-02-02","2026-02-23","2026-03-16"],
+  "3": ["2025-11-17","2025-12-08","2026-01-19","2026-02-09","2026-03-02","2026-03-23"]
+};
+
+const LS_FAV_MAIN = "ff_fav_main_v1";
+const LS_FAV_VEG  = "ff_fav_veg_v1";
+const LS_REMINDER = "ff_reminder_7am_v1";
+let reminderTimer = null;
+
+const weekSets = Object.fromEntries(Object.entries(WEEK_STARTS).map(([k,v])=>[k,new Set(v)]));
+const fmt = new Intl.DateTimeFormat("en-GB", { weekday:"long", year:"numeric", month:"short", day:"numeric" });
+const fmtWeekday = new Intl.DateTimeFormat("en-GB", { weekday:"long" });
+
+function toISODate(d){
+  const z = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+  return z.toISOString().slice(0,10);
+}
+function startOfWeekMonday(d){
+  const date = new Date(d);
+  const day = (date.getDay()+6)%7; // Monday=0 ... Sunday=6
+  date.setHours(12,0,0,0); // avoid DST edge
+  date.setDate(date.getDate()-day);
+  return date;
+}
+function calcWeekByModulo(mondayISO){
+  const anchor = new Date("2025-11-03T12:00:00");
+  const target = new Date(mondayISO+"T12:00:00");
+  const diffDays = Math.round((target - anchor)/86400000);
+  const weeks = Math.floor(diffDays/7);
+  const mod = ((weeks % 3) + 3) % 3;
+  return String(mod===0 ? 1 : (mod===1 ? 2 : 3));
+}
+function getWeekKeyForDate(d){
+  const monday = startOfWeekMonday(d);
+  const mondayISO = toISODate(monday);
+  for (const k of ["1","2","3"]){
+    if (weekSets[k].has(mondayISO)) return k;
+  }
+  return calcWeekByModulo(mondayISO);
+}
+function getDayName(d){ return fmtWeekday.format(d); }
+function isWeekend(d){ const n = getDayName(d); return n==="Saturday" || n==="Sunday"; }
+
+function getFavs(key){
+  try{ return JSON.parse(localStorage.getItem(key) || "[]"); }catch(e){ return []; }
+}
+function setFavs(key, arr){
+  localStorage.setItem(key, JSON.stringify(arr.slice(0,30)));
+}
+function addFav(key, value){
+  if (!value || value==="—") return;
+  const arr = getFavs(key);
+  if (!arr.includes(value)) arr.unshift(value);
+  setFavs(key, arr);
+}
+function clearFav(key){ localStorage.removeItem(key); }
+
+function renderFavList(elId, key, currentValue){
+  const el = document.getElementById(elId);
+  const favs = getFavs(key);
+  if (!favs.length){
+    el.innerHTML = "<span class='hint'>No favourites yet.</span>";
+    return;
+  }
+  const items = favs.slice(0,6).map(v=>{
+    const hit = (v===currentValue);
+    return `<div class="mini" style="display:inline-flex;gap:8px;align-items:center;margin:0 8px 8px 0;">
+      <span class="${hit?'star':''}">${hit?'★':'☆'}</span>
+      <span>${v}</span>
+    </div>`;
+  }).join("");
+  el.innerHTML = items + (favs.length>6 ? `<div class="hint">+${favs.length-6} more</div>` : "");
+}
+
+function menuForDate(date){
+  const dayName = getDayName(date);
+  const weekKey = getWeekKeyForDate(date);
+  const out = isWeekend(date) ? {main:"—", sides:"—", meatfree:"—", dessert:"—"} : (MENUS[weekKey][dayName] || {main:"—", sides:"—", meatfree:"—", dessert:"—"});
+  return { weekKey, dayName, out };
+}
+
+function render(date){
+  const { weekKey, dayName, out } = menuForDate(date);
+
+  document.getElementById("meta").innerHTML =
+    `<span class="accent">${fmt.format(date)}</span> <span class="badge">Week ${weekKey}</span>`;
+
+  const status = document.getElementById("status");
+  status.textContent = isWeekend(date) ? "Weekend — no school lunch." : "";
+
+  // Add a favourite star if current dish is in favourites
+  const favMain = getFavs(LS_FAV_MAIN);
+  const favVeg = getFavs(LS_FAV_VEG);
+
+  const mainText = out.main + (favMain.includes(out.main) ? "  ★" : "");
+  const vegText  = out.meatfree + (favVeg.includes(out.meatfree) ? "  ★" : "");
+
+  document.getElementById("main").textContent = mainText;
+  document.getElementById("sides").textContent = out.sides;
+  document.getElementById("meatfree").textContent = vegText;
+  document.getElementById("dessert").textContent = out.dessert;
+
+  document.getElementById("daily").innerHTML =
+    "<ul style='margin:0;padding-left:18px;line-height:1.55'>" + DAILY.map(x=>`<li>${x}</li>`).join("") + "</ul>";
+
+  renderFavList("favMainList", LS_FAV_MAIN, out.main);
+  renderFavList("favVegList",  LS_FAV_VEG,  out.meatfree);
+}
+
+function setDateInput(dateEl, d){
+  dateEl.value = toISODate(d);
+  render(new Date(dateEl.value+"T12:00:00"));
+}
+
+function shiftDays(dateEl, delta){
+  const d = new Date(dateEl.value+"T12:00:00");
+  d.setDate(d.getDate()+delta);
+  setDateInput(dateEl, d);
+}
+
+function nextSchoolDayFrom(d){
+  const x = new Date(d);
+  x.setDate(x.getDate()+1);
+  while (isWeekend(x)) x.setDate(x.getDate()+1);
+  return x;
+}
+
+/* Reminder: best-effort client-side.
+   Note: Many phones suspend web apps overnight, so this isn't guaranteed.
+*/
+function next7am(){
+  const now = new Date();
+  const target = new Date();
+  target.setHours(7,0,0,0);
+  if (target <= now) target.setDate(target.getDate()+1);
+  return target;
+}
+
+async function enableReminder(){
+  if (!("Notification" in window)){
+    alert("Notifications aren’t supported on this device/browser.");
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted"){
+    alert("Notification permission wasn’t granted.");
+    return;
+  }
+  localStorage.setItem(LS_REMINDER, "on");
+  scheduleReminder();
+  alert("Reminder enabled (best effort). Tip: keep the app installed on your home screen.");
+}
+
+function disableReminder(){
+  localStorage.removeItem(LS_REMINDER);
+  if (reminderTimer) { clearTimeout(reminderTimer); reminderTimer = null; }
+  alert("Reminder disabled.");
+}
+
+function scheduleReminder(){
+  if (localStorage.getItem(LS_REMINDER) !== "on") return;
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+
+  if (reminderTimer) clearTimeout(reminderTimer);
+
+  const t = next7am();
+  const ms = Math.max(1000, t.getTime() - Date.now());
+
+  reminderTimer = setTimeout(()=>{
+    try{
+      const today = new Date();
+      const m = menuForDate(today);
+      const title = "School lunch today";
+      const body = isWeekend(today) ? "Weekend — no school lunch." : `${m.out.main} • Dessert: ${m.out.dessert}`;
+      new Notification(title, { body });
+    }catch(e){}
+    // schedule the next one
+    scheduleReminder();
+  }, ms);
+}
+
+// Init
+const dateEl = document.getElementById("date");
+dateEl.value = toISODate(new Date());
+render(new Date(dateEl.value+"T12:00:00"));
+
+dateEl.addEventListener("change", ()=> render(new Date(dateEl.value+"T12:00:00")));
+document.getElementById("prev").addEventListener("click", ()=> shiftDays(dateEl, -1));
+document.getElementById("next").addEventListener("click", ()=> shiftDays(dateEl,  1));
+
+document.getElementById("today").addEventListener("click", ()=>{
+  setDateInput(dateEl, new Date());
+});
+document.getElementById("tomorrow").addEventListener("click", ()=>{
+  const d = new Date();
+  d.setDate(d.getDate()+1);
+  setDateInput(dateEl, d);
+});
+document.getElementById("nextSchool").addEventListener("click", ()=>{
+  setDateInput(dateEl, nextSchoolDayFrom(new Date()));
+});
+
+document.getElementById("favMainBtn").addEventListener("click", ()=>{
+  const d = new Date(dateEl.value+"T12:00:00");
+  addFav(LS_FAV_MAIN, menuForDate(d).out.main);
+  render(d);
+});
+document.getElementById("favVegBtn").addEventListener("click", ()=>{
+  const d = new Date(dateEl.value+"T12:00:00");
+  addFav(LS_FAV_VEG, menuForDate(d).out.meatfree);
+  render(d);
+});
+document.getElementById("clearFavMainBtn").addEventListener("click", ()=>{
+  clearFav(LS_FAV_MAIN);
+  render(new Date(dateEl.value+"T12:00:00"));
+});
+document.getElementById("clearFavVegBtn").addEventListener("click", ()=>{
+  clearFav(LS_FAV_VEG);
+  render(new Date(dateEl.value+"T12:00:00"));
+});
+
+document.getElementById("enableReminder").addEventListener("click", enableReminder);
+document.getElementById("disableReminder").addEventListener("click", disableReminder);
+
+if ("serviceWorker" in navigator){
+  window.addEventListener("load", async ()=>{
+    try{ await navigator.serviceWorker.register("./service-worker.js"); }catch(e){}
+  });
+}
+
+scheduleReminder();
+</script>
+</body>
+</html>
